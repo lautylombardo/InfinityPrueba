@@ -1,0 +1,67 @@
+version: '1.0'
+services:
+  openldap:
+    image: osixia/openldap:latest
+    container_name: pfr-poc-openldap
+    hostname: openldap
+    ports: 
+      - "4389:389"
+      - "4636:636"
+    volumes:
+      #set your custom certificate at run time
+      - ./openldap/data/certificates:/container/service/slapd/assets/certs
+      #LDAP database files
+      - ./openldap/data/slapd/database:/var/lib/ldap
+      #LDAP config files
+      - ./openldap/data/slapd/config:/etc/ldap/slapd.d
+    environment: 
+      - LDAP_ORGANISATION=pfrlocal
+      - LDAP_DOMAIN=pfrlocal.com
+      - LDAP_ADMIN_USERNAME=admin
+      - LDAP_ADMIN_PASSWORD=admin178
+      - LDAP_CONFIG_PASSWORD=admin178
+      - LDAP_TLS_CRT_FILENAME=server.crt
+      - LDAP_TLS_KEY_FILENAME=server.key
+      - LDAP_TLS_CA_CRT_FILENAME=pfrlocal.com.ca.crt
+      - LDAP_READONLY_USER=false
+      - LDAP_READONLY_USER_USERNAME=user-ro
+      - LDAP_READONLY_USER_PASSWORD=ro_pass
+
+  phpldapadmin:
+    image: osixia/phpldapadmin:latest
+    container_name: pfr-poc-phpldapadmin
+    hostname: phpldapadmin
+    ports: 
+      - "4001:80"
+    environment: 
+      - PHPLDAPADMIN_LDAP_HOSTS=openldap
+      - PHPLDAPADMIN_HTTPS=false
+    depends_on:
+      - openldap
+
+  pfr.poc.webapi:
+    image: pfr.poc.webapi:pfr-poc-v1.0
+    container_name: pfr-poc-webapi
+    depends_on:
+          - "openldap"
+    build:
+      context: ./pfr.poc.webapi/
+      dockerfile: Dockerfile
+    ports:
+      - "4002:80"  
+    #profiles:
+    #  - donotstart
+
+  pfr.poc.web:
+    image: pfr.poc.web:pfr-poc-v1.0
+    container_name: pfr-poc-web
+    depends_on:
+      - "openldap"
+      - "pfr.poc.webapi"
+    build:
+      context: ./pfr.poc.web/
+      dockerfile: Dockerfile
+    ports:
+      - "4003:80"  
+    #profiles:
+    #  - donotstart

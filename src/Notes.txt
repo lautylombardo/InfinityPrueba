@@ -1,0 +1,15 @@
+****************************************
+Arquitectura
+
+***************
+Pasos
+
+-- Ejecutar el comando a la altura donde se encuentra el archivo docker-compose.yml
+docker compose -p pfr-poc up
+
+
+****************************************
+
+Scaffolding
+
+Scaffold-DbContext "Name=LocalConnection" Microsoft.EntityFrameworkCore.SqlServer -Force -OutputDir Models\Entities -Context AppDbContext -ContextDir Context

@@ -1,0 +1,6 @@
+@cfotech.InfinityWizard.api_HostAddress = http://localhost:5138
+
+GET {{cfotech.InfinityWizard.api_HostAddress}}/Employees/
+Accept: application/json
+
+###
